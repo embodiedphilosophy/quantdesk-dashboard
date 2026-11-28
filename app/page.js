@@ -1,12 +1,16 @@
 import { redirect } from 'next/navigation';
 import EquityChart from '../components/EquityChart.js';
+import SetupNeeded from '../components/SetupNeeded.js';
 import { isAuthed } from '../lib/auth.js';
+import { missingSettings } from '../lib/config.js';
 import { dayOnly, loadRuns, money, pct, summarise, when } from '../lib/runs.js';
 
 export const dynamic = 'force-dynamic';
 const STALE_DAYS = 4;
 
 export default async function Home() {
+  const missing = missingSettings();
+  if (missing.length) return <SetupNeeded missing={missing} />;
   if (!(await isAuthed())) redirect('/login');
   const runs = await loadRuns(40);
   const trades = runs.filter((r) => r.kind === 'run');

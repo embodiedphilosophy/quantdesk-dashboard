@@ -47,3 +47,11 @@ test('local store round trip, newest first', async () => {
   assert.equal(await loadText('runs/2026-01-03-run.json'), '{"a":3}');
   assert.equal(await loadText('runs/none.json'), null);
 });
+
+test('missing settings are named, values never shown', async () => {
+  const { missingSettings } = await import('../lib/config.js');
+  assert.equal(missingSettings({ SESSION_SECRET: 'a'.repeat(20), DASHBOARD_PASSWORD: 'password1', INGEST_TOKEN: 'b'.repeat(20) }).length, 0);
+  const m = missingSettings({ VERCEL: '1', SESSION_SECRET: 'short' });
+  assert.equal(m.length, 4);
+  assert.ok(!JSON.stringify(m).includes('short'));
+});

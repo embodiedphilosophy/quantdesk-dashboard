@@ -1,4 +1,9 @@
+import SetupNeeded from '../../components/SetupNeeded.js';
+import { missingSettings } from '../../lib/config.js';
+
 export default async function Login({ searchParams }) {
+  const missing = missingSettings();
+  if (missing.length) return <SetupNeeded missing={missing} />;
   const bad = (await searchParams).e;
   return (
     <main className="login">
