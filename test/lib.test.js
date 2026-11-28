@@ -39,7 +39,7 @@ test('ingest: stopped, report and bad input', () => {
 
 test('local store round trip, newest first', async () => {
   process.env.QD_DATA_DIR = await fs.mkdtemp(os.tmpdir() + '/qd-');
-  delete process.env.BLOB_READ_WRITE_TOKEN; delete process.env.VERCEL;
+  delete process.env.BLOB_READ_WRITE_TOKEN; delete process.env.BLOB_STORE_ID; delete process.env.VERCEL;
   const { saveText, listPaths, loadText } = await import('../lib/store.js');
   await saveText('runs/2026-01-01-run.json', '{"a":1}');
   await saveText('runs/2026-01-03-run.json', '{"a":3}');
@@ -51,6 +51,10 @@ test('local store round trip, newest first', async () => {
 test('missing settings are named, values never shown', async () => {
   const { missingSettings } = await import('../lib/config.js');
   assert.equal(missingSettings({ SESSION_SECRET: 'a'.repeat(20), DASHBOARD_PASSWORD: 'password1', INGEST_TOKEN: 'b'.repeat(20) }).length, 0);
+  const ok = { SESSION_SECRET: 'a'.repeat(20), DASHBOARD_PASSWORD: 'password1', INGEST_TOKEN: 'b'.repeat(20), VERCEL: '1' };
+  assert.equal(missingSettings({ ...ok, BLOB_STORE_ID: 'store_x' }).length, 0);          // new-style private store
+  assert.equal(missingSettings({ ...ok, BLOB_READ_WRITE_TOKEN: 'tok' }).length, 0);      // older token style
+  assert.equal(missingSettings(ok).length, 1);
   const m = missingSettings({ VERCEL: '1', SESSION_SECRET: 'short' });
   assert.equal(m.length, 4);
   assert.ok(!JSON.stringify(m).includes('short'));
