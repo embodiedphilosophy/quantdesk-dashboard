@@ -8,6 +8,7 @@ import ExecutionQuality from '../components/ExecutionQuality.js';
 import Reconciliation from '../components/Reconciliation.js';
 import LiveScorecard from '../components/LiveScorecard.js';
 import Overview from '../components/Overview.js';
+import { returnSince } from '../lib/performance.js';
 import { getControls } from '../lib/controls.js';
 import { ACCOUNTS, VIEWS, dayOnly, loadRuns, money, pct, summarise, when } from '../lib/runs.js';
 
@@ -29,8 +30,9 @@ export default async function Home({ searchParams }) {
   const latest = trades[0];
   const newest = runs[0];
   const first = trades.at(-1);
-  const series = [...trades].reverse().map((r) => ({ time: r.time, equity: r.equity }));
-  const change = latest && first && first !== latest ? latest.equity - first.equity : null;
+  const series = [...trades].reverse().map((r) => ({ time: r.time, equity: r.equity }));      // real dollars: what the account holds
+  const ret = returnSince(trades);
+  const change = ret ? ret.pct : null;
   const ageDays = newest ? (Date.now() - new Date(newest.time).getTime()) / 86400000 : null;
   const symbols = latest ? [...new Set([...Object.keys(latest.target), ...Object.keys(latest.current)])].sort() : [];
 
@@ -71,9 +73,9 @@ export default async function Home({ searchParams }) {
           <section className="cards">
             <div className="card"><div className="lab">Account value</div><div className="big">{money(latest.equity)}</div>
               <div className="sub">as of {when(latest.time)}</div></div>
-            <div className="card"><div className="lab">Change since first record</div>
-              <div className={`big ${change > 0 ? 'up' : change < 0 ? 'down' : ''}`}>{change == null ? '–' : `${change > 0 ? '+' : change < 0 ? '−' : ''}${money(Math.abs(change))}`}</div>
-              <div className="sub">{first && first !== latest ? `since ${dayOnly(first.time)}` : 'needs a second run'}</div></div>
+            <div className="card"><div className="lab">Return since first record</div>
+              <div className={`big ${change > 0 ? 'up' : change < 0 ? 'down' : ''}`}>{change == null ? '–' : `${change > 0 ? '+' : change < 0 ? '−' : ''}${(Math.abs(change) * 100).toFixed(2)}%`}</div>
+              <div className="sub">{ret ? `since ${dayOnly(ret.since)}${ret.usesIndex ? ', deposits and withdrawals excluded' : ''}` : 'needs a second run'}</div></div>
             <div className="card"><div className="lab">Last run</div><div className="big small">{summarise(latest).text}</div>
               <div className="sub">prices as of {dayOnly(latest.prices_as_of)} · {latest.strategy}</div></div>
           </section>

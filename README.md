@@ -56,3 +56,6 @@ Vercel Blob store. Nothing on the page is public.
   runs, no account-check problems or stopped runs recently, real costs matching the backtest, stop-loss never close) plus items only you can
   confirm (read the stress tests, decided the amount you can afford to lose, spoke to your accountant, tested "sell everything", read the runbook),
   and a staged ramp (10%, 25%, 50%, 100%). It never switches real money on.
+- **Deposits and withdrawals don't count as performance.** "Return since first record" and the live scorecard use a performance index
+  recorded by the trading job (time-weighted, so money moved in or out is ignored). The account-value chart still shows real dollars.
+  Records from before this feature are chained in using their account values.
