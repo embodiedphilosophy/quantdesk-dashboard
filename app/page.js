@@ -4,6 +4,7 @@ import SetupNeeded from '../components/SetupNeeded.js';
 import { isAuthed } from '../lib/auth.js';
 import { missingSettings } from '../lib/config.js';
 import Controls from '../components/Controls.js';
+import Reconciliation from '../components/Reconciliation.js';
 import LiveScorecard from '../components/LiveScorecard.js';
 import Overview from '../components/Overview.js';
 import { getControls } from '../lib/controls.js';
@@ -93,6 +94,8 @@ export default async function Home({ searchParams }) {
             </section>
           ) : null}
 
+          <Reconciliation rec={latest.reconciliation} />
+
           <section>
             <h2>Account value over time</h2>
             <div className="panel"><EquityChart points={series} /></div>
@@ -134,6 +137,7 @@ export default async function Home({ searchParams }) {
         </section>
       ) : null}
 
+      <p className="muted">Permanent record of every run: <a href={`/api/export?account=${account}&format=csv`}>download CSV</a> · <a href={`/api/export?account=${account}&format=json`}>download JSON</a></p>
       </>}
 
       <footer className="foot">Past performance is not a prediction. Practice-money results say nothing certain about real money.</footer>
