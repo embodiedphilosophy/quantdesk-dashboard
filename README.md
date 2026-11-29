@@ -52,3 +52,7 @@ Vercel Blob store. Nothing on the page is public.
   of your own now and then, since this is your audit trail (GitHub's run logs expire after 90 days).
 - **What trading really costs:** each fill's price against the price at decision time, averaged and compared with the backtest's assumed cost
   (needs the matching trading-job version). Judge the average over many fills, not one trade.
+- **Go-live checklist** (`/golive`, linked from the top of the dashboard): automatic checks from the run records (90 days of practice, reliable
+  runs, no account-check problems or stopped runs recently, real costs matching the backtest, stop-loss never close) plus items only you can
+  confirm (read the stress tests, decided the amount you can afford to lose, spoke to your accountant, tested "sell everything", read the runbook),
+  and a staged ramp (10%, 25%, 50%, 100%). It never switches real money on.

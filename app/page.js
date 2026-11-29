@@ -41,7 +41,7 @@ export default async function Home({ searchParams }) {
         <div className="right">
           {latest && view !== 'all' ? <span className={`chip ${latest.mode}`}>{latest.mode === 'paper' ? 'Practice money' : 'REAL MONEY'}</span> : null}
           {view === 'all' ? <><a className="btn" href="/report?account=main">Main backtest</a><a className="btn" href="/report?account=sleeve">Sleeve backtest</a></> : <a className="btn" href={`/report?account=${account}`}>Backtest report</a>}
-          <form method="post" action="/api/logout"><button className="btn" type="submit">Sign out</button></form>
+          <a className="btn" href="/golive">Go-live checklist</a><form method="post" action="/api/logout"><button className="btn" type="submit">Sign out</button></form>
         </div>
       </header>
 
