@@ -49,3 +49,10 @@ test('ingest keeps the account check and trims it', () => {
   const rec = JSON.parse(parseIngest(JSON.stringify(run)).text).reconciliation;
   assert.deepEqual(rec.issues.map((i) => i.level), ['problem', 'note']); assert.equal(rec.orders[0].filled_avg_price, 500.5); assert.ok(!('evil' in rec.orders[0]));
 });
+
+test('ingest keeps a valid drift record only', () => {
+  const run = { kind: 'run', time: '2026-12-02T21:45:00Z', summary: { equity: 1, drift: { status: 'alert', n: 60, z: -3.1, live_return: -0.16, expected_return: 0.02, rough: false, evil: 1 } } };
+  const dr = JSON.parse(parseIngest(JSON.stringify(run)).text).drift;
+  assert.deepEqual(dr, { status: 'alert', n: 60, z: -3.1, live_return: -0.16, expected_return: 0.02, rough: false });
+  assert.equal(JSON.parse(parseIngest(JSON.stringify({ ...run, summary: { equity: 1, drift: { status: 'dangerous' } } })).text).drift, undefined);
+});

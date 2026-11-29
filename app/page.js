@@ -4,6 +4,7 @@ import SetupNeeded from '../components/SetupNeeded.js';
 import { isAuthed } from '../lib/auth.js';
 import { missingSettings } from '../lib/config.js';
 import Controls from '../components/Controls.js';
+import DriftCheck from '../components/DriftCheck.js';
 import ExecutionQuality from '../components/ExecutionQuality.js';
 import Reconciliation from '../components/Reconciliation.js';
 import LiveScorecard from '../components/LiveScorecard.js';
@@ -100,6 +101,8 @@ export default async function Home({ searchParams }) {
           <Reconciliation rec={latest.reconciliation} />
 
           <ExecutionQuality runs={trades} />
+
+          <DriftCheck drift={latest.drift} />
 
           <section>
             <h2>Account value over time</h2>

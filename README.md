@@ -59,3 +59,5 @@ Vercel Blob store. Nothing on the page is public.
 - **Deposits and withdrawals don't count as performance.** "Return since first record" and the live scorecard use a performance index
   recorded by the trading job (time-weighted, so money moved in or out is ignored). The account-value chart still shows real dollars.
   Records from before this feature are chained in using their account values.
+- **Is it behaving like the backtest?** A panel (and a go-live check) from the trading job's drift check: how far the account's recent results sit
+  from what the strategy's backtest would expect, in standard deviations. Overview shows a banner on *watch* or *alert*.

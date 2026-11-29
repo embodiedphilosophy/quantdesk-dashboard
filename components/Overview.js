@@ -32,6 +32,9 @@ export default function Overview({ accounts }) {
       {withData.map((a) => (a.latest?.reconciliation?.issues || []).filter((i) => i.level === 'problem').length ? (
         <div key={`rc-${a.id}`} className="note warn" role="alert"><b>{a.label}:</b> the account check found a problem. {a.latest.reconciliation.issues.find((i) => i.level === 'problem').text}</div>) : null)}
 
+      {withData.map((a) => ['watch', 'alert'].includes(a.latest?.drift?.status) ? (
+        <div key={`dr-${a.id}`} className="note warn" role="alert"><b>{a.label}:</b> {a.latest.drift.status === 'alert' ? 'results are well below what the backtest expected. Consider pausing and reviewing.' : 'results are a little worse than the backtest\'s normal. Keep an eye on it.'}</div>) : null)}
+
       {withData.map((a) => (a.newest?.kind === 'stopped' || (a.ageDays != null && a.ageDays > STALE_DAYS)) ? (
         <div key={a.id} className="note warn" role="alert">
           <b>{a.label}:</b> {a.newest.kind === 'stopped' ? `the last run stopped without trading. ${a.newest.message}` : `no run recorded since ${dayOnly(a.newest.time)}.`}
