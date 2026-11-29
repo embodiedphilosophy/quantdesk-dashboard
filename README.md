@@ -52,3 +52,6 @@ Vercel Blob store. Nothing on the page is public.
   of your own now and then, since this is your audit trail (GitHub's run logs expire after 90 days).
 - **What trading really costs:** each fill's price against the price at decision time, averaged and compared with the backtest's assumed cost
   (needs the matching trading-job version). Judge the average over many fills, not one trade.
+- **Deposits and withdrawals don't count as performance.** "Return since first record" and the live scorecard use a performance index
+  recorded by the trading job (time-weighted, so money moved in or out is ignored). The account-value chart still shows real dollars.
+  Records from before this feature are chained in using their account values.

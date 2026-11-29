@@ -1,5 +1,6 @@
 import { MODE_TEXT } from '../lib/controls.js';
 import LiveScorecard from './LiveScorecard.js';
+import { chainedSeries, returnSince } from '../lib/performance.js';
 import { dayOnly, money, pct, summarise, when } from '../lib/runs.js';
 
 const STALE_DAYS = 4;
@@ -9,15 +10,17 @@ export default function Overview({ accounts }) {
     const trades = a.runs.filter((r) => r.kind === 'run');
     const latest = trades[0], first = trades.at(-1), newest = a.runs[0];
     const ageDays = newest ? (Date.now() - new Date(newest.time).getTime()) / 86400000 : null;
-    return { ...a, latest, newest, change: latest && first && first !== latest ? latest.equity - first.equity : null, ageDays };
+    const ret = returnSince(trades);
+    return { ...a, latest, newest, ret, change: latest && first && first !== latest ? latest.equity - first.equity : null, ageDays };
   });
   const total = withData.reduce((t, a) => t + (a.latest ? a.latest.equity : 0), 0);
   const anyData = withData.some((a) => a.latest);
+  const chained = (a) => chainedSeries(a.runs).map((p) => ({ time: p.time, value: p.value }));
   const pointsOf = (a) => a.runs.filter((r) => r.kind === 'run').map((r) => ({ time: r.time, value: r.equity }));
   const benchPoints = withData.flatMap((a) => a.runs.filter((r) => r.kind === 'run' && r.benchmark).map((r) => ({ time: r.time, value: r.benchmark.price })));
   const series = [
-    { id: 'main', label: 'Main account', role: 'strategy', points: pointsOf(withData[0]) },
-    { id: 'sleeve', label: 'Risk sleeve', role: 'highrisk', points: pointsOf(withData[1]) },
+    { id: 'main', label: 'Main account', role: 'strategy', points: chained(withData[0]) },
+    { id: 'sleeve', label: 'Risk sleeve', role: 'highrisk', points: chained(withData[1]) },
     { id: 'spy', label: 'S&P 500', role: 'benchmark', points: benchPoints },
   ];
   return (
@@ -42,7 +45,7 @@ export default function Overview({ accounts }) {
               <h3>{a.label}<span className={`pill${a.controls.mode !== 'active' ? ' hot' : ''}`}>{a.controls.mode === 'active' ? 'Active' : a.controls.mode === 'paused' ? 'Paused' : 'Selling all'}</span></h3>
               {a.latest ? (<>
                 <div className="big">{money(a.latest.equity)}</div>
-                <div className={`sub ${a.change > 0 ? 'up' : a.change < 0 ? 'down' : ''}`}>{a.change == null ? 'needs a second run for a change figure' : `${a.change > 0 ? '+' : a.change < 0 ? '−' : ''}${money(Math.abs(a.change))} since first record`}</div>
+                <div className={`sub ${(a.ret?.pct ?? 0) > 0 ? 'up' : (a.ret?.pct ?? 0) < 0 ? 'down' : ''}`}>{a.ret == null ? 'needs a second run for a change figure' : `${a.ret.pct > 0 ? '+' : a.ret.pct < 0 ? '−' : ''}${(Math.abs(a.ret.pct) * 100).toFixed(2)}% since first record${a.ret.usesIndex ? ', deposits excluded' : ''}`}</div>
                 <div className="sub">{summarise(a.latest).text} · {when(a.latest.time)}</div>
                 {a.latest.guard ? <div className="sub">Safety stop: {pct(a.latest.guard.drawdown)} below peak, stops at {pct(a.latest.guard.max_loss, 0)}</div> : null}
               </>) : <p className="muted">Nothing recorded yet.</p>}
