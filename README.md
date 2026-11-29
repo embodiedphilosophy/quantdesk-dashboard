@@ -38,3 +38,6 @@ Vercel Blob store. Nothing on the page is public.
   If the dashboard is connected but can't be reached, the job does not trade that day.
 - **Own address:** in Vercel, Project → Settings → Domains → add e.g. `quantdesk.yourdomain.com`, then add the CNAME record
   Vercel shows at wherever your DNS is managed.
+- **Live scorecard** (Overview tab): your real practice-account results against the S&P 500 over the same days. Each run records the
+  S&P 500's price, so the comparison is on identical dates. Volatility appears after 20 days and the Sharpe ratio after 60.
+- **Backtest reports:** one per account (`Main backtest`, `Sleeve backtest`), refreshed by the daily jobs.
