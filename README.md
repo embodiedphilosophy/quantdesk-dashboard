@@ -50,3 +50,5 @@ Vercel Blob store. Nothing on the page is public.
   (the same private topic you use for trading alerts). Without `CRON_SECRET` the check refuses to run.
 - **Permanent record:** every run is stored forever in the private Blob store. Each account tab has *download CSV / JSON*: keep a copy somewhere
   of your own now and then, since this is your audit trail (GitHub's run logs expire after 90 days).
+- **What trading really costs:** each fill's price against the price at decision time, averaged and compared with the backtest's assumed cost
+  (needs the matching trading-job version). Judge the average over many fills, not one trade.
