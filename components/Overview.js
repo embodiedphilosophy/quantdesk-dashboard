@@ -26,6 +26,9 @@ export default function Overview({ accounts }) {
         <div className="card"><div className="lab">Both accounts together</div><div className="big">{anyData ? money(total) : '–'}</div><div className="sub">practice money, latest recorded values</div></div>
       </section>
 
+      {withData.map((a) => (a.latest?.reconciliation?.issues || []).filter((i) => i.level === 'problem').length ? (
+        <div key={`rc-${a.id}`} className="note warn" role="alert"><b>{a.label}:</b> the account check found a problem. {a.latest.reconciliation.issues.find((i) => i.level === 'problem').text}</div>) : null)}
+
       {withData.map((a) => (a.newest?.kind === 'stopped' || (a.ageDays != null && a.ageDays > STALE_DAYS)) ? (
         <div key={a.id} className="note warn" role="alert">
           <b>{a.label}:</b> {a.newest.kind === 'stopped' ? `the last run stopped without trading. ${a.newest.message}` : `no run recorded since ${dayOnly(a.newest.time)}.`}

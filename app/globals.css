@@ -34,3 +34,6 @@ table.sc tr.key td,table.sc tr.key th.metric{font-weight:600;color:var(--ink)}
 .swatch{display:inline-block;width:18px;height:0;border-top:3px solid currentColor;margin-right:8px;vertical-align:middle}
 .rk{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px}.rk.best{background:var(--ink)}.rk.worst{border:1.5px solid var(--ink2)}
 .tip{border-bottom:1px dotted var(--ink3);cursor:help;position:relative}.tip:hover::after,.tip:focus::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);z-index:10;width:240px;white-space:normal;background:var(--ink);color:var(--paper);font:400 12.5px/1.45 var(--sans);padding:8px 10px;border-radius:4px}
+
+.issues{margin:0 0 12px;padding-left:18px}.issues li{margin:4px 0}.up{color:var(--up)}
+a{color:var(--accent)}

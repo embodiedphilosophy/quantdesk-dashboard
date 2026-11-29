@@ -41,3 +41,12 @@ Vercel Blob store. Nothing on the page is public.
 - **Live scorecard** (Overview tab): your real practice-account results against the S&P 500 over the same days. Each run records the
   S&P 500's price, so the comparison is on identical dates. Volatility appears after 20 days and the Sharpe ratio after 60.
 - **Backtest reports:** one per account (`Main backtest`, `Sleeve backtest`), refreshed by the daily jobs.
+
+## Operations
+- **Account check:** each run compares yesterday's orders with what the broker says happened (rejected, cancelled, stuck, part-filled),
+  and flags shorts or holdings the system doesn't manage. Results show on each account's tab and as a banner on the Overview.
+- **Missed-run alert:** a daily check (`vercel.json`, 06:00 UTC) raises a phone alert if a weekday run never arrived. It needs two settings in
+  Vercel → Settings → Environment Variables: `CRON_SECRET` (any long random text; Vercel sends it to the check) and `NTFY_TOPIC`
+  (the same private topic you use for trading alerts). Without `CRON_SECRET` the check refuses to run.
+- **Permanent record:** every run is stored forever in the private Blob store. Each account tab has *download CSV / JSON*: keep a copy somewhere
+  of your own now and then, since this is your audit trail (GitHub's run logs expire after 90 days).
