@@ -10,7 +10,7 @@ Vercel Blob store. Nothing on the page is public.
    (not `node_modules` or `.next`, if you ever ran it locally).
 2. **Vercel.** vercel.com → Add New → Project → pick that repo → Deploy. The first deploy may complain about
    missing settings; that's expected.
-3. **Storage.** In the Vercel project: Storage → Create → **Blob** → choose **Private** → connect it to this project.
+3. **Storage.** In the Vercel project: Storage → Create → **Blob** → choose **Private** → connect it to this project (it adds `BLOB_STORE_ID`; nothing else to copy).
 4. **Three settings** (Project → Settings → Environment Variables). Make each one long and random. In Terminal,
    `openssl rand -hex 24` prints a good one:
    - `DASHBOARD_PASSWORD` : the password you'll type to sign in (keep it somewhere safe)
@@ -29,3 +29,12 @@ Vercel Blob store. Nothing on the page is public.
 - Run locally with `npm install` then `npm run dev` (needs the three settings as environment variables; with no
   Blob store it keeps data in a `.data` folder).
 - Tests: `npm test`.
+
+## Controls, overview and your own address
+- **Overview tab:** both accounts together, with their status, safety-stop progress and any problems.
+- **Controls** (on each account's tab): *Pause trading* (no orders, holdings stay), *Sell everything and stop*, and a
+  *position size* dial (100/75/50/25% of normal). They are read by the trading job at the start of each daily run, so they take
+  effect at the next run. They can only make the agent more cautious: nothing here switches on real money or raises its limits.
+  If the dashboard is connected but can't be reached, the job does not trade that day.
+- **Own address:** in Vercel, Project → Settings → Domains → add e.g. `quantdesk.yourdomain.com`, then add the CNAME record
+  Vercel shows at wherever your DNS is managed.

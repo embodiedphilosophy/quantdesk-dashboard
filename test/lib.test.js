@@ -59,3 +59,56 @@ test('missing settings are named, values never shown', async () => {
   assert.equal(m.length, 4);
   assert.ok(!JSON.stringify(m).includes('short'));
 });
+
+test('accounts: sleeve records get their own file names and guard info', () => {
+  const sleeve = { ...run, account: 'sleeve', summary: { ...run.summary, guard: { drawdown: 0.12, max_loss: 0.2, scale: 0.5, halted: false, junk: 1 } } };
+  const r = parseIngest(JSON.stringify(sleeve));
+  assert.equal(r.path, 'runs/2026-01-02T21-45-00-000Z-sleeve-run.json');
+  const rec = JSON.parse(r.text);
+  assert.equal(rec.account, 'sleeve');
+  assert.deepEqual(rec.guard, { drawdown: 0.12, max_loss: 0.2, scale: 0.5, halted: false });
+  assert.equal(parseIngest(JSON.stringify({ ...run, account: '../evil' })).path, 'runs/2026-01-02T21-45-00-000Z-run.json');   // bad names fall back to main
+  assert.equal(JSON.parse(parseIngest(JSON.stringify({ kind: 'stopped', account: 'sleeve', message: 'x' })).text).account, 'sleeve');
+});
+
+test('loadRuns keeps accounts apart', async () => {
+  process.env.QD_DATA_DIR = await fs.mkdtemp(os.tmpdir() + '/qd2-');
+  delete process.env.BLOB_READ_WRITE_TOKEN; delete process.env.BLOB_STORE_ID; delete process.env.VERCEL;
+  const { saveText } = await import('../lib/store.js');
+  const { loadRuns } = await import('../lib/runs.js');
+  await saveText('runs/2026-01-01-run.json', JSON.stringify({ kind: 'run', time: 'a' }));                       // old record, no account = main
+  await saveText('runs/2026-01-02-sleeve-run.json', JSON.stringify({ kind: 'run', account: 'sleeve', time: 'b' }));
+  assert.deepEqual((await loadRuns(10, 'main')).map((r) => r.time), ['a']);
+  assert.deepEqual((await loadRuns(10, 'sleeve')).map((r) => r.time), ['b']);
+});
+
+test('controls: actions, history, bad input', async () => {
+  const { applyAction } = await import('../lib/controls.js');
+  const now = new Date('2026-12-01T10:00:00Z');
+  let c = applyAction(undefined, 'pause', null, now);
+  assert.equal(c.mode, 'paused'); assert.equal(c.scale, 1);
+  c = applyAction(c, 'scale', '0.5', now); assert.equal(c.scale, 0.5); assert.equal(c.mode, 'paused');
+  c = applyAction(c, 'flatten', null, now); assert.equal(c.mode, 'flatten');
+  c = applyAction(c, 'resume', null, now); assert.equal(c.mode, 'active'); assert.equal(c.scale, 0.5);
+  assert.equal(c.history.length, 4); assert.equal(c.history[0].action, 'resume');
+  assert.throws(() => applyAction(c, 'scale', '5', now)); assert.throws(() => applyAction(c, 'explode', null, now));
+  assert.throws(() => applyAction(c, 'scale', '1.5', now));            // can never be MORE than normal
+});
+
+test('controls survive a round trip through the store', async () => {
+  process.env.QD_DATA_DIR = await fs.mkdtemp(os.tmpdir() + '/qd3-');
+  delete process.env.BLOB_READ_WRITE_TOKEN; delete process.env.BLOB_STORE_ID; delete process.env.VERCEL;
+  const { getControls, setControls } = await import('../lib/controls.js');
+  assert.equal((await getControls('sleeve')).mode, 'active');
+  await setControls('sleeve', 'pause'); await setControls('sleeve', 'scale', 0.25);
+  const c = await getControls('sleeve'); assert.deepEqual([c.mode, c.scale], ['paused', 0.25]);
+  assert.equal((await getControls('main')).mode, 'active');            // accounts are independent
+  assert.equal((await getControls('../x')).mode, 'active');            // unknown names never touch the store
+  await assert.rejects(() => setControls('../x', 'pause'));
+});
+
+test('ingest remembers the controls in force', () => {
+  const r = parseIngest(JSON.stringify({ ...run, summary: { ...run.summary, controls: { mode: 'paused', scale: 0.5 } } }));
+  assert.deepEqual(JSON.parse(r.text).controls, { mode: 'paused', scale: 0.5 });
+  assert.deepEqual(JSON.parse(parseIngest(JSON.stringify({ ...run, summary: { ...run.summary, controls: { mode: 'hack' } } })).text).controls, { mode: 'active', scale: 1 });
+});
