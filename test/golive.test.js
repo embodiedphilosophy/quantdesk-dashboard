@@ -82,3 +82,12 @@ test('manual ticks are stored per account and only for known items', async () =>
   await setManual('sleeve', 'runbook', false); assert.equal((await getManual('sleeve')).runbook.done, false);
   await assert.rejects(() => setManual('sleeve', 'made-up', true));
 });
+
+test('drift check: ok passes, alert fails, early and watch are pending, absent means no such check', () => {
+  const d = (status, extra = {}) => run(5, { drift: { status, n: 60, z: -2.5, live_return: -0.1, expected_return: 0.02, ...extra } });
+  assert.equal(by(evaluate([run(1), d('ok')], NOW), 'drift').status, 'pass');
+  assert.equal(by(evaluate([run(1), d('alert')], NOW), 'drift').status, 'fail');
+  assert.equal(by(evaluate([run(1), d('watch')], NOW), 'drift').status, 'pending');
+  assert.match(by(evaluate([run(1), d('early', { n: 7 })], NOW), 'drift').detail, /Only 7 days/);
+  assert.equal(by(evaluate([run(1), run(2)], NOW), 'drift'), undefined);
+});
