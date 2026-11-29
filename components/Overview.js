@@ -1,4 +1,5 @@
 import { MODE_TEXT } from '../lib/controls.js';
+import LiveScorecard from './LiveScorecard.js';
 import { dayOnly, money, pct, summarise, when } from '../lib/runs.js';
 
 const STALE_DAYS = 4;
@@ -12,6 +13,13 @@ export default function Overview({ accounts }) {
   });
   const total = withData.reduce((t, a) => t + (a.latest ? a.latest.equity : 0), 0);
   const anyData = withData.some((a) => a.latest);
+  const pointsOf = (a) => a.runs.filter((r) => r.kind === 'run').map((r) => ({ time: r.time, value: r.equity }));
+  const benchPoints = withData.flatMap((a) => a.runs.filter((r) => r.kind === 'run' && r.benchmark).map((r) => ({ time: r.time, value: r.benchmark.price })));
+  const series = [
+    { id: 'main', label: 'Main account', role: 'strategy', points: pointsOf(withData[0]) },
+    { id: 'sleeve', label: 'Risk sleeve', role: 'highrisk', points: pointsOf(withData[1]) },
+    { id: 'spy', label: 'S&P 500', role: 'benchmark', points: benchPoints },
+  ];
   return (
     <>
       <section className="cards">
@@ -40,6 +48,8 @@ export default function Overview({ accounts }) {
           ))}
         </div>
       </section>
+
+      <LiveScorecard series={series} />
     </>
   );
 }

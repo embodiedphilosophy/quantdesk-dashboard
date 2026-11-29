@@ -3,9 +3,10 @@ import { loadText } from '../../lib/store.js';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request) {
   if (!(await isAuthed())) return new Response(null, { status: 303, headers: { Location: '/login' } });
-  const html = await loadText('report/latest.html');
+  const acct = new URL(request.url).searchParams.get('account') || 'main';
+  const html = await loadText(acct === 'sleeve' ? 'report/sleeve.html' : 'report/latest.html');
   if (!html) return new Response('No backtest report has been uploaded yet.', { status: 404 });
   return new Response(html, { headers: {
     'Content-Type': 'text/html; charset=utf-8',

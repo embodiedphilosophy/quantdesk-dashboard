@@ -4,6 +4,7 @@ import SetupNeeded from '../components/SetupNeeded.js';
 import { isAuthed } from '../lib/auth.js';
 import { missingSettings } from '../lib/config.js';
 import Controls from '../components/Controls.js';
+import LiveScorecard from '../components/LiveScorecard.js';
 import Overview from '../components/Overview.js';
 import { getControls } from '../lib/controls.js';
 import { ACCOUNTS, VIEWS, dayOnly, loadRuns, money, pct, summarise, when } from '../lib/runs.js';
@@ -37,7 +38,7 @@ export default async function Home({ searchParams }) {
         <div className="brand"><span className="mark" aria-hidden="true" />QuantDesk</div>
         <div className="right">
           {latest && view !== 'all' ? <span className={`chip ${latest.mode}`}>{latest.mode === 'paper' ? 'Practice money' : 'REAL MONEY'}</span> : null}
-          <a className="btn" href="/report">Backtest report</a>
+          {view === 'all' ? <><a className="btn" href="/report?account=main">Main backtest</a><a className="btn" href="/report?account=sleeve">Sleeve backtest</a></> : <a className="btn" href={`/report?account=${account}`}>Backtest report</a>}
           <form method="post" action="/api/logout"><button className="btn" type="submit">Sign out</button></form>
         </div>
       </header>
