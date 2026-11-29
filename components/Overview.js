@@ -50,6 +50,7 @@ export default function Overview({ accounts }) {
                 <div className="big">{money(a.latest.equity)}</div>
                 <div className={`sub ${(a.ret?.pct ?? 0) > 0 ? 'up' : (a.ret?.pct ?? 0) < 0 ? 'down' : ''}`}>{a.ret == null ? 'needs a second run for a change figure' : `${a.ret.pct > 0 ? '+' : a.ret.pct < 0 ? '−' : ''}${(Math.abs(a.ret.pct) * 100).toFixed(2)}% since first record${a.ret.usesIndex ? ', deposits excluded' : ''}`}</div>
                 <div className="sub">{summarise(a.latest).text} · {when(a.latest.time)}</div>
+                {a.latest.insight?.headline ? <div className="sub"><b>{a.latest.insight.headline}</b></div> : null}
                 {a.latest.guard ? <div className="sub">Safety stop: {pct(a.latest.guard.drawdown)} below peak, stops at {pct(a.latest.guard.max_loss, 0)}</div> : null}
               </>) : <p className="muted">Nothing recorded yet.</p>}
               {a.controls.mode !== 'active' ? <div className="sub bad">{MODE_TEXT[a.controls.mode]}</div> : null}
@@ -59,6 +60,24 @@ export default function Overview({ accounts }) {
       </section>
 
       <LiveScorecard series={series} />
+
+      {withData.some((a) => a.latest?.backtest || a.runs.some((r) => r.backtest)) ? (
+        <section>
+          <h2>The backtests, side by side</h2>
+          <p className="muted">History, not live results: the same rules run over past years, after trading costs. Open an account for its full history, expected range and crash test.</p>
+          <div className="scroll"><table>
+            <thead><tr><th>Account</th><th>Years tested</th><th className="n">Per year</th><th className="n">Worst fall</th><th className="n">Sharpe</th></tr></thead>
+            <tbody>{withData.flatMap((a) => {
+              const bt = a.latest?.backtest ?? a.runs.find((r) => r.backtest)?.backtest;
+              if (!bt) return [];
+              const m = (v) => (v == null ? '–' : `${v < 0 ? '−' : ''}${Math.abs(v * 100).toFixed(1)}%`);
+              return [
+                <tr key={a.id}><td><a href={`/?account=${a.id}`}><b>{a.label}</b></a></td><td>{bt.strategy.years}</td><td className="n">{m(bt.strategy.cagr)}</td><td className="n">{m(bt.strategy.max_drawdown)}</td><td className="n">{bt.strategy.sharpe?.toFixed(2) ?? '–'}</td></tr>,
+                bt.benchmark ? <tr key={`${a.id}-b`} className="tot"><td>S&amp;P 500, same years</td><td>{bt.benchmark.years}</td><td className="n">{m(bt.benchmark.cagr)}</td><td className="n">{m(bt.benchmark.max_drawdown)}</td><td className="n">{bt.benchmark.sharpe?.toFixed(2) ?? '–'}</td></tr> : null,
+              ];
+            })}</tbody></table></div>
+        </section>
+      ) : null}
     </>
   );
 }

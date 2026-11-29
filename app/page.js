@@ -6,6 +6,9 @@ import { missingSettings } from '../lib/config.js';
 import Controls from '../components/Controls.js';
 import DriftCheck from '../components/DriftCheck.js';
 import ExecutionQuality from '../components/ExecutionQuality.js';
+import ActivityFeed from '../components/ActivityFeed.js';
+import BacktestPanel from '../components/BacktestPanel.js';
+import WhyPanel from '../components/WhyPanel.js';
 import Reconciliation from '../components/Reconciliation.js';
 import LiveScorecard from '../components/LiveScorecard.js';
 import Overview from '../components/Overview.js';
@@ -43,8 +46,7 @@ export default async function Home({ searchParams }) {
         <div className="brand"><span className="mark" aria-hidden="true" />QuantDesk</div>
         <div className="right">
           {latest && view !== 'all' ? <span className={`chip ${latest.mode}`}>{latest.mode === 'paper' ? 'Practice money' : 'REAL MONEY'}</span> : null}
-          {view === 'all' ? <><a className="btn" href="/report?account=main">Main backtest</a><a className="btn" href="/report?account=sleeve">Sleeve backtest</a></> : <a className="btn" href={`/report?account=${account}`}>Backtest report</a>}
-          <a className="btn" href="/golive">Go-live checklist</a><form method="post" action="/api/logout"><button className="btn" type="submit">Sign out</button></form>
+                    <a className="btn" href="/golive">Go-live checklist</a><form method="post" action="/api/logout"><button className="btn" type="submit">Sign out</button></form>
         </div>
       </header>
 
@@ -55,6 +57,9 @@ export default async function Home({ searchParams }) {
 
       {view === 'all' ? <Overview accounts={overview} /> : <>
       {controls ? <Controls account={account} controls={controls} /> : null}
+      {trades.length ? (() => { const days = new Set(trades.map((r) => r.time.slice(0, 10))).size; return (
+        <p className="muted">Practice trading: day {days} of 90 before the go-live checklist can pass. <a href="/golive">See the checklist</a>.
+          <span className="progress" aria-hidden="true"><span style={{ width: `${Math.min(100, (days / 90) * 100)}%` }} /></span></p>); })() : null}
 
       {!newest ? (
         <div className="note">Nothing has been recorded for this account yet. After the daily job runs with the dashboard connected, its results appear here.</div>
@@ -104,6 +109,8 @@ export default async function Home({ searchParams }) {
 
           <DriftCheck drift={latest.drift} />
 
+          <WhyPanel insight={latest.insight} />
+
           <section>
             <h2>Account value over time</h2>
             <div className="panel"><EquityChart points={series} /></div>
@@ -134,16 +141,9 @@ export default async function Home({ searchParams }) {
         </>
       ) : null}
 
-      {runs.length ? (
-        <section>
-          <h2>Recent runs</h2>
-          <div className="scroll"><table>
-            <thead><tr><th>When</th><th>What happened</th><th className="n">Account value</th></tr></thead>
-            <tbody>{runs.slice(0, 15).map((r) => { const s = summarise(r); return (
-              <tr key={r.time + r.kind}><td>{when(r.time)}</td><td className={s.tone === 'warn' ? 'bad' : ''}>{s.text}{r.kind === 'stopped' ? <span className="muted"> — {r.message}</span> : null}</td>
-                <td className="n">{r.kind === 'run' ? money(r.equity) : '–'}</td></tr>); })}</tbody></table></div>
-        </section>
-      ) : null}
+      <ActivityFeed runs={runs} />
+
+      <BacktestPanel backtest={latest?.backtest ?? trades.find((r) => r.backtest)?.backtest} runs={trades} account={account} />
 
       <p className="muted">Permanent record of every run: <a href={`/api/export?account=${account}&format=csv`}>download CSV</a> · <a href={`/api/export?account=${account}&format=json`}>download JSON</a></p>
       </>}
